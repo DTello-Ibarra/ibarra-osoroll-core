@@ -116,3 +116,16 @@ function osoroll_add_cta($content)
 
     return $content . $cta;
 }
+
+// 3. Enqueue the plugin's stylesheet
+add_action('wp_enqueue_scripts', 'osoroll_enqueue_styles');
+
+function osoroll_enqueue_styles()
+{
+    wp_enqueue_style(
+        'osoroll-core',
+        plugins_url('css/core.css', __FILE__),
+        array(),
+        '1.0'
+    );
+}

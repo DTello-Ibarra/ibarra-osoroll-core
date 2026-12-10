@@ -98,3 +98,21 @@ function osoroll_latest_menu($atts)
 
     return $html . '</ul>';
 }
+
+// 2. Filter: Add a call to action after every blog post
+add_filter('the_content', 'osoroll_add_cta', 20);
+
+function osoroll_add_cta($content)
+{
+    if (!is_singular('post') || !is_main_query() || !in_the_loop()) {
+        return $content;
+    }
+
+    $cta = '<div class="rr-cta">'
+        . '<h2>Craving Something Delicious?</h2>'
+        . '<p>Discover the bold flavors of Japanese and Mexican fusion at The Oso Roll.</p>'
+        . '<a href="' . esc_url(get_post_type_archive_link('menu_item')) . '">Explore Our Menu</a>'
+        . '</div>';
+
+    return $content . $cta;
+}

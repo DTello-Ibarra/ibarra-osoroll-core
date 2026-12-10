@@ -59,3 +59,42 @@ function osoroll_register_content()
         'sanitize_callback' => 'absint',
     ));
 }
+
+// ===== Week 5 additions =====
+
+// 1. Shortcode: Latest menu items
+add_shortcode('latest_menu', 'osoroll_latest_menu');
+
+function osoroll_latest_menu($atts)
+{
+    $atts = shortcode_atts(array(
+        'count' => 3,
+        'show_price' => 'yes'
+    ), $atts, 'latest_menu');
+
+    $items = get_posts(array(
+        'post_type' => 'menu_item',
+        'numberposts' => max(1, absint($atts['count']))
+    ));
+
+    if (empty($items)) {
+        return '<p class="rr-latest-empty">Check back soon for new menu items!</p>';
+    }
+
+    $html = '<ul class="rr-latest">';
+
+    foreach ($items as $item) {
+        $price = get_post_meta($item->ID, 'price', true);
+
+        $html .= '<li><a href="' . esc_url(get_permalink($item)) . '">'
+            . esc_html(get_the_title($item)) . '</a>';
+
+        if ($atts['show_price'] === 'yes' && $price !== '') {
+            $html .= ' <span class="rr-price">' . esc_html($price) . '</span>';
+        }
+
+        $html .= '</li>';
+    }
+
+    return $html . '</ul>';
+}

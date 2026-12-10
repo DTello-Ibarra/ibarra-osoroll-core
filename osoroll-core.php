@@ -165,3 +165,60 @@ function osoroll_register_patterns()
 HTML
     ));
 }
+
+// Trending menu shortcode
+add_action('init', 'osoroll_register_trending_shortcode');
+
+function osoroll_register_trending_shortcode()
+{
+    add_shortcode('trending_menu', 'osoroll_trending_menu');
+}
+
+function osoroll_trending_menu($atts)
+{
+    $atts = shortcode_atts(array(
+        'count' => 3,
+        'show_price' => 'yes'
+    ), $atts, 'trending_menu');
+
+    $items = get_posts(array(
+        'post_type' => 'menu_item',
+        'numberposts' => max(1, absint($atts['count'])),
+        'tax_query' => array(
+            array(
+                'taxonomy' => 'menu_category',
+                'field' => 'slug',
+                'terms' => 'trending'
+            )
+        )
+    ));
+
+    if (empty($items)) {
+        return '<p>Check back soon for our trending menu items!</p>';
+    }
+
+    $html = '<ul class="rr-latest">';
+
+    foreach ($items as $item) {
+        $html .= '<li>';
+        $html .= '<a href="' . esc_url(get_permalink($item->ID)) . '">';
+        $html .= esc_html($item->post_title);
+        $html .= '</a>';
+
+        if ($atts['show_price'] === 'yes') {
+            $price = get_post_meta($item->ID, 'price', true);
+
+            if ($price !== '') {
+                $html .= ' <span class="rr-price">' .
+                    esc_html($price) .
+                    '</span>';
+            }
+        }
+
+        $html .= '</li>';
+    }
+
+    $html .= '</ul>';
+
+    return $html;
+}

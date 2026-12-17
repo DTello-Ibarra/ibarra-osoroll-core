@@ -135,14 +135,22 @@ add_action('init', 'osoroll_register_patterns');
 
 function osoroll_register_patterns()
 {
+    $uploads = wp_get_upload_dir();
+
+    $events_image = esc_url(
+        $uploads['baseurl'] . '/2026/12/EventsRoom.jpeg'
+    );
+
+    $events_url = esc_url(home_url('/events-parties/'));
+
     register_block_pattern('osoroll/events-cta', array(
         'title' => 'Oso Roll Events and Private Parties',
         'categories' => array('call-to-action'),
-        'content' => <<<'HTML'
+        'content' => <<<HTML
 <!-- wp:columns {"verticalAlignment":"center","style":{"elements":{"link":{"color":{"text":"var:preset|color|platinum"}}},"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50","left":"var:preset|spacing|50","right":"var:preset|spacing|50"},"blockGap":{"top":"var:preset|spacing|50","left":"var:preset|spacing|50"}},"border":{"radius":{"topLeft":"8px","topRight":"8px","bottomLeft":"8px","bottomRight":"8px"}}},"backgroundColor":"dark-lava","textColor":"platinum"} -->
 <div class="wp-block-columns are-vertically-aligned-center has-platinum-color has-dark-lava-background-color has-text-color has-background has-link-color" style="border-top-left-radius:8px;border-top-right-radius:8px;border-bottom-left-radius:8px;border-bottom-right-radius:8px;padding-top:var(--wp--preset--spacing--50);padding-right:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50);padding-left:var(--wp--preset--spacing--50)"><!-- wp:column {"verticalAlignment":"center"} -->
 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"id":120,"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="http://ibarra-osoroll.local/wp-content/uploads/2026/12/EventsRoom.jpeg" alt="" class="wp-image-120"/></figure>
+<figure class="wp-block-image size-full"><img src="{$events_image}" alt="" class="wp-image-120"/></figure>
 <!-- /wp:image --></div>
 <!-- /wp:column -->
 
@@ -157,7 +165,7 @@ function osoroll_register_patterns()
 
 <!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} -->
 <div class="wp-block-buttons"><!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="http://ibarra-osoroll.local/events-parties/">Plan Your Event</a></div>
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="{$events_url}">Plan Your Event</a></div>
 <!-- /wp:button --></div>
 <!-- /wp:buttons --></div>
 <!-- /wp:column --></div>
@@ -253,8 +261,15 @@ function osoroll_full_menu()
         return '<p>Check back soon for our menu!</p>';
     }
 
-    $order = array('appetizers', 'specialty-rolls', 'traditional-rolls',
-        'traditional-japanese', 'traditional-mexican', 'desserts', 'beverages');
+    $order = array(
+        'appetizers',
+        'specialty-rolls',
+        'traditional-rolls',
+        'traditional-japanese',
+        'traditional-mexican',
+        'desserts',
+        'beverages'
+    );
     $sections = array_fill_keys($order, array());
     $labels = array();
     $other = array();

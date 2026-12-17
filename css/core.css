@@ -58,3 +58,122 @@
     background: var(--wp--preset--color--underworld, #1F211C);
 }
 
+/* Trending menu image grid */
+.rr-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+    list-style: none;
+    padding: 0;
+    margin: 40px auto;
+    font-family: var(--wp--preset--font-family--manrope, sans-serif);
+}
+
+/* Individual menu items */
+.rr-menu-grid li {
+    text-align: center;
+}
+
+/* Menu item links */
+.rr-menu-grid a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
+/* Featured images */
+.rr-menu-grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    transition: opacity 0.3s ease;
+}
+
+/* Image hover effect */
+.rr-menu-grid a:hover img {
+    opacity: 0.85;
+}
+
+/* Menu item prices */
+.rr-menu-grid .rr-price {
+    display: block;
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--wp--preset--color--timberwolf, #DBD4CC);
+}
+
+/* Mobile layout */
+@media (max-width: 768px) {
+    .rr-menu-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+}
+/* Full menu. Fit two dishes across when the page has enough room. */
+.rr-full-menu {
+    color: #edeae5;
+    background: #2a1c14;
+    border-radius: 12px;
+    padding: clamp(1rem, 3vw, 3rem);
+    box-sizing: border-box;
+}
+.rr-full-menu section + section { margin-top: 3rem; }
+.rr-full-menu h2 {
+    margin: 0 0 1.25rem;
+    padding-bottom: .65rem;
+    border-bottom: 1px solid #aa8155;
+    color: #edc589;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+}
+.rr-dishes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 3rem;
+}
+
+/* Stack menu items on smaller screens */
+@media (max-width: 900px) {
+    .rr-dishes {
+        grid-template-columns: 1fr;
+    }
+}
+.rr-full-menu .rr-dish {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    font-size: 1rem;
+    line-height: 1.55;
+}
+.rr-dish img {
+    width: 34%;
+    max-width: 12rem;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 8px;
+    flex: none;
+}
+.rr-full-menu .rr-dish h3 {
+    color: inherit;
+    font-size: 1.25rem;
+    margin: 0 0 .35rem;
+}
+.rr-dish strong { color: #edc589; }
+.rr-full-menu .rr-dish p { margin: .4rem 0; font-size: inherit; color: #dbd4cc; }
+.rr-dish small { color: #dbd4cc; }
+.rr-dish:hover h3, .rr-dish:focus-visible h3 { text-decoration: underline; }
+.rr-dish:focus-visible { outline: 2px solid #edc589; outline-offset: 5px; }
+@media (max-width: 600px) {
+    .rr-full-menu .rr-dish { flex-direction: column; }
+    .rr-dish img { width: 100%; max-width: none; aspect-ratio: 3 / 2; }
+}

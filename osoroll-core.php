@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Oso Roll Core
  * Description: Custom content for The Oso Roll restaurant website.
- * Version: 1.0
+ * Version: 1.1
  * Author: Diana Ibarra
  */
 
@@ -126,7 +126,7 @@ function osoroll_enqueue_styles()
         'osoroll-core',
         plugins_url('css/core.css', __FILE__),
         array(),
-        '1.0'
+        '1.1'
     );
 }
 
@@ -178,7 +178,8 @@ function osoroll_trending_menu($atts)
 {
     $atts = shortcode_atts(array(
         'count' => 3,
-        'show_price' => 'yes'
+        'show_price' => 'yes',
+        'show_image' => 'no'
     ), $atts, 'trending_menu');
 
     $items = get_posts(array(
@@ -197,11 +198,23 @@ function osoroll_trending_menu($atts)
         return '<p>Check back soon for our trending menu items!</p>';
     }
 
-    $html = '<ul class="rr-latest">';
+    // Choose the layout based on the show_image attribute
+    $layout = ($atts['show_image'] === 'yes')
+        ? 'rr-menu-grid'
+        : 'rr-latest';
+
+    $html = '<ul class="' . esc_attr($layout) . '">';
 
     foreach ($items as $item) {
         $html .= '<li>';
+
         $html .= '<a href="' . esc_url(get_permalink($item->ID)) . '">';
+
+        // Display the featured image if enabled
+        if ($atts['show_image'] === 'yes' && has_post_thumbnail($item->ID)) {
+            $html .= get_the_post_thumbnail($item->ID, 'medium_large');
+        }
+
         $html .= esc_html($item->post_title);
         $html .= '</a>';
 
@@ -221,4 +234,89 @@ function osoroll_trending_menu($atts)
     $html .= '</ul>';
 
     return $html;
+}
+
+// Full restaurant menu. The first matching category wins for each dish.
+add_shortcode('full_menu', 'osoroll_full_menu');
+
+function osoroll_full_menu()
+{
+    $items = get_posts(array(
+        'post_type' => 'menu_item',
+        'post_status' => 'publish',
+        'has_password' => false,
+        'numberposts' => -1,
+        'orderby' => 'title',
+        'order' => 'ASC',
+    ));
+    if (!$items) {
+        return '<p>Check back soon for our menu!</p>';
+    }
+
+    $order = array('appetizers', 'specialty-rolls', 'traditional-rolls',
+        'traditional-japanese', 'traditional-mexican', 'desserts', 'beverages');
+    $sections = array_fill_keys($order, array());
+    $labels = array();
+    $other = array();
+
+    foreach ($items as $item) {
+        $terms = get_the_terms($item, 'menu_category');
+        $choices = array();
+        if ($terms && !is_wp_error($terms)) {
+            foreach ($terms as $term) {
+                if ($term->slug !== 'trending') {
+                    $choices[$term->slug] = $term->name;
+                }
+            }
+        }
+        if (!$choices) {
+            $other[] = $item;
+            continue;
+        }
+        // Support future categories, even if they aren't in the preferred order.
+        ksort($choices);
+        $matches = array_intersect($order, array_keys($choices));
+        $slug = $matches ? reset($matches) : key($choices);
+        $labels[$slug] = $choices[$slug];
+        $sections[$slug][] = $item;
+    }
+    $sections['_other'] = $other;
+    $labels['_other'] = 'More Favorites';
+
+    $html = '<div class="rr-full-menu alignwide">';
+    foreach ($sections as $slug => $dishes) {
+        if (!$dishes) {
+            continue;
+        }
+        $html .= '<section><h2>' . esc_html($labels[$slug]) . '</h2><div class="rr-dishes">';
+        foreach ($dishes as $dish) {
+            $html .= osoroll_dish_card($dish);
+        }
+        $html .= '</div></section>';
+    }
+    return $html . '</div>';
+}
+
+function osoroll_dish_card($dish)
+{
+    $price = trim((string) get_post_meta($dish->ID, 'price', true));
+    if (is_numeric($price)) {
+        $price = '$' . number_format((float) $price, 2);
+    }
+    $calories = get_post_meta($dish->ID, 'calories', true);
+    $description = wp_trim_words(strip_shortcodes(get_the_excerpt($dish)), 26, '…');
+    $image = get_the_post_thumbnail($dish->ID, 'medium_large', array('alt' => ''));
+
+    $html = '<a class="rr-dish" href="' . esc_url(get_permalink($dish)) . '">'
+        . $image . '<div><h3>' . esc_html(get_the_title($dish)) . '</h3>';
+    if ($price !== '') {
+        $html .= '<strong>' . esc_html($price) . '</strong>';
+    }
+    if ($description !== '') {
+        $html .= '<p>' . esc_html($description) . '</p>';
+    }
+    if (is_numeric($calories)) {
+        $html .= '<small>' . esc_html($calories) . ' cal</small>';
+    }
+    return $html . '</div></a>';
 }
